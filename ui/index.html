@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сверка и ИИ-анализ строительных документов</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="start">
+<div class="app">
+  <!-- Фирменный изумрудный сайдбар -->
+  <aside class="rail" id="rail" aria-label="Навигация">
+    <div class="rail-head">
+      <div class="rail-brand">
+        <span class="rail-brand-box" aria-hidden="true">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </span>
+        <span class="rail-brand-name">Сверка ИИ</span>
+      </div>
+      <button type="button" class="rail-toggle" data-act="rail-toggle" title="Свернуть или развернуть меню" aria-label="Свернуть меню">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+      </button>
+    </div>
+
+    <button type="button" class="rail-new" data-act="new">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span class="rail-text">Новая проверка</span>
+    </button>
+
+    <nav class="rail-sec" id="rail-report-nav" hidden aria-label="Вид отчёта">
+      <div class="rail-label">Текущая проверка</div>
+      <button type="button" class="rail-nav" data-uview="table" aria-pressed="true">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+        <span class="rail-text">Таблица</span>
+        <span class="rail-badge" id="rail-count">0</span>
+      </button>
+      <button type="button" class="rail-nav only-universal" data-uview="chat" aria-pressed="false">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span class="rail-text">Чат и документ</span>
+      </button>
+      <button type="button" class="rail-nav only-universal" data-uview="memo" aria-pressed="false">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+        <span class="rail-text">Сводка / Записка</span>
+      </button>
+      <button type="button" class="rail-nav" data-uview="edit" aria-pressed="false">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span class="rail-text">Редактирование</span>
+        <span class="rail-badge warn" id="rail-edit-count" hidden>0</span>
+      </button>
+    </nav>
+
+    <div class="rail-hist-wrap">
+      <div class="rail-label-row">
+        <span class="rail-label">Недавние проверки</span>
+        <button type="button" class="rail-all-btn" data-act="history" title="Открыть всю историю">Все</button>
+      </div>
+      <div class="rail-hist-list" id="rail-history"></div>
+    </div>
+
+    <div class="rail-foot">
+      <div class="rail-zoom" aria-label="Масштаб шрифта">
+        <button type="button" data-zoom="-10" aria-label="Уменьшить текст">А−</button>
+        <span id="zoom-pct">100%</span>
+        <button type="button" data-zoom="10" aria-label="Увеличить текст">А+</button>
+      </div>
+      <button type="button" class="rail-nav" data-act="history">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span class="rail-text">Вся история</span>
+      </button>
+      <button type="button" class="rail-nav" data-act="settings">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="rail-text">Настройки ИИ</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Основная рабочая область -->
+  <div class="main-col">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="topbar-title" id="object">Новая проверка</h1>
+        <button type="button" class="link-btn only-report" data-act="rename" title="Изменить название">Переименовать</button>
+        <span class="top-status-pill only-report" id="top-status-pill" hidden></span>
+      </div>
+      <div class="topbar-actions" id="topbar-actions">
+        <button type="button" class="btn start-guide" data-act="setup">Гайд</button>
+        <div class="edit-top-bar" id="edit-top-bar" hidden>
+          <button type="button" class="edits-pill zero" id="edit-count-pill" data-act="edit-changelog">Правок: 0</button>
+          <button type="button" class="btn btn-ghost" data-act="edit-toggle-queue" id="edit-queue-btn">Скрыть список</button>
+          <button type="button" class="btn" data-act="edit-clear" id="edit-clear-btn" disabled>Отменить все</button>
+          <button type="button" class="btn btn-main" data-act="edit-save" id="edit-save-btn" disabled>Сохранить исправленные</button>
+          <div class="changelog-pop" id="edit-changelog-pop" hidden></div>
+        </div>
+        <button type="button" class="btn only-report only-universal" data-act="u-copy-memo" id="top-copy-btn">Копировать сводку</button>
+        <button type="button" class="btn only-report" data-act="estimate" id="estimate-btn">Скачать смету</button>
+        <button type="button" class="btn btn-main only-report" data-act="report" id="top-report-btn">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Скачать Excel
+        </button>
+      </div>
+    </header>
+
+    <!-- Выбор файлов (Стартовый экран) -->
+    <section class="screen scr-start">
+      <div class="start-wrap">
+        <div class="start-top">
+          <h2>Что проверим?</h2>
+          <p class="muted">Задайте вопрос по документам или выберите готовый сценарий.</p>
+        </div>
+
+        <div id="key-warn" class="key-warn" hidden>
+          <span>Не указан ключ авторизации GigaChat — без него ИИ-анализ не запустится.</span>
+          <button type="button" class="btn btn-main" style="min-height:30px;padding:3px 12px;font-size:0.83rem" data-act="setup">Получить и ввести ключ</button>
+        </div>
+
+        <div id="mode-universal" class="start-grid">
+          <div class="card start-composer">
+            <textarea id="u-task" rows="3" maxlength="3000" aria-label="Что нужно проверить или посчитать?" placeholder="Что нужно проверить или посчитать?"></textarea>
+            <label class="start-name"><span>Название проверки</span>
+              <input id="u-object-input" type="text" maxlength="200" autocomplete="off" placeholder="Необязательно">
+            </label>
+
+            <div class="start-foot">
+              <div class="fmt-row">
+                <span class="muted">Показать как</span>
+                <button type="button" class="fmt-btn" data-ufmt="auto" aria-pressed="true">Авто</button>
+                <button type="button" class="fmt-btn" data-ufmt="table" aria-pressed="false">Таблица</button>
+                <button type="button" class="fmt-btn" data-ufmt="chat" aria-pressed="false">Чат</button>
+                <button type="button" class="fmt-btn" data-ufmt="memo" aria-pressed="false">Сводка</button>
+              </div>
+              <button type="button" class="btn btn-main btn-big" data-act="u-start" id="u-start-btn" disabled>Запустить анализ</button>
+            </div>
+            <p id="u-hint" class="muted start-hint" role="status"></p>
+          </div>
+
+          <section class="start-files" aria-label="Документы для анализа">
+            <div class="dropzone" id="u-dropzone" role="button" tabindex="0" aria-label="Перетащите файлы или нажмите для выбора">
+              <div class="dropzone-text">
+                <strong id="u-drop-title">Перетащите документы</strong>
+                <span class="muted" id="u-drop-sub">Excel, PDF или Word</span>
+                <span class="drop-status" id="u-drop-status" hidden><span class="spin" aria-hidden="true"></span> Добавляю файлы…</span>
+              </div>
+              <button type="button" class="btn" data-act="u-pick">Выбрать файлы</button>
+            </div>
+            <div class="start-file-list" id="start-file-list" hidden>
+              <div id="u-files" class="u-file-table"></div>
+              <button type="button" class="link-btn" data-act="u-clear" id="u-clear-btn" hidden>Очистить список</button>
+            </div>
+          </section>
+
+          <section class="start-scenarios" aria-labelledby="start-scenarios-heading">
+            <h3 id="start-scenarios-heading">Готовые сценарии</h3>
+            <div class="scenario-grid">
+              <button type="button" class="scenario-card" data-prompt="Сколько дополнительной работы (по позициям, объёмам и трудозатратам) добавится при добавлении второго документа к основному? Учти дубли и увеличение объёмов.">
+                <strong>Прирост доп. работ</strong>
+                <span>Сравнить ВОР, убрать дубли, посчитать дельту</span>
+              </button>
+              <button type="button" class="scenario-card" data-prompt="Найди позиции подешевле среди загруженных КП. Приведи цены к одинаковым единицам, укажи лучшего поставщика по каждой позиции и общую экономию.">
+                <strong>Найти подешевле среди КП</strong>
+                <span>Свести цены к одной ед. изм. и найти экономию</span>
+              </button>
+              <button type="button" class="scenario-card" data-prompt="Проверь документ на внутренние противоречия в цифрах, суммах, итогах таблиц и материалах.">
+                <strong>Противоречия в заключении</strong>
+                <span>Найти расхождения цифр в Word и PDF</span>
+              </button>
+              <button type="button" class="scenario-card" data-prompt="Сверь позиции сметы и спецификации, выяви расхождения в количествах, марках и характеристиках.">
+                <strong>Сверить смету и спецификацию</strong>
+                <span>Свободная сверка позиций и марок</span>
+              </button>
+            </div>
+          </section>
+
+          <p id="u-privacy" class="muted start-privacy"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ход проверки -->
+    <section class="screen scr-progress">
+      <div class="progress-card card" role="status" aria-live="polite">
+        <div class="progress-head">
+          <h2 id="stage">Проверяю документы</h2>
+          <span class="progress-meta"><span id="progress-pct">0%</span> · <span id="progress-timer">00:00</span></span>
+        </div>
+        <div class="bar"><div id="bar" class="active"></div></div>
+        <p class="muted">Это занимает около минуты. Окно можно свернуть и заниматься своими делами: <span id="wait-note">когда проверка закончится, значок программы на панели задач замигает.</span></p>
+        <div class="progress-foot">
+          <button type="button" class="btn" data-act="cancel" id="cancel-btn">Отменить проверку</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Отчёт -->
+    <section class="screen scr-report">
+      <div class="banner" id="banner"></div>
+
+      <!-- Вид 1: Таблица + Инспектор с вкладками -->
+      <div class="work" id="work">
+        <div class="card work-left">
+          <div class="toolbar">
+            <div class="tabs" id="tabs"></div>
+            <label class="vh" for="find">Поиск по наименованию</label>
+            <div class="search-box">
+              <svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="find" type="search" placeholder="Найти позицию или шифр…" autocomplete="off">
+            </div>
+            <button type="button" class="btn btn-ghost" data-act="panel" id="panel-btn" aria-controls="assistant">Скрыть панель</button>
+            <div class="reasons" id="reasons" hidden></div>
+            <div class="bulk" id="bulk" hidden></div>
+          </div>
+          <div class="grid">
+            <table class="sheet">
+              <thead id="sheet-head"><tr><th>Наименование</th><th>По смете</th><th>По спецификации</th><th>Разница<small>смета → проект</small></th><th>Результат</th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <aside class="card assistant" id="assistant" aria-label="Инспектор и помощник">
+          <div class="insp-tabs" id="insp-tabs">
+            <button type="button" class="insp-tab" data-itabs="details" aria-pressed="true">Детали</button>
+            <button type="button" class="insp-tab only-universal" data-itabs="source" aria-pressed="false">Цитата в файле</button>
+            <button type="button" class="insp-tab" data-itabs="chat" aria-pressed="false">Вопрос ИИ</button>
+          </div>
+          <div class="assistant-scroll" id="scroll">
+            <div id="context"></div>
+            <div id="insp-source" hidden></div>
+            <div id="chat" aria-live="polite"></div>
+          </div>
+          <div class="assistant-foot" id="assistant-foot">
+            <div class="chips">
+              <button type="button" class="btn chip" data-chip="explain">Объясни просто</button>
+              <button type="button" class="btn chip" data-chip="values">Исходные значения</button>
+              <button type="button" class="btn chip" data-chip="match">Сопоставление</button>
+              <button type="button" class="btn chip" data-chip="letter">Письмо проектировщику</button>
+            </div>
+            <form id="ask" class="ask-form">
+              <label class="vh" for="question">Ваш вопрос</label>
+              <input id="question" type="text" placeholder="Ваш вопрос о выбранной позиции" autocomplete="off" maxlength="2000">
+              <button class="btn btn-main" id="send">Спросить</button>
+            </form>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Вид 2: Чат + Живой документ-источник справа -->
+      <div id="u-chat-view" class="u-chat-split" hidden></div>
+
+      <!-- Вид 3: Сводка (2 колонки: записка + панель показателей) -->
+      <div id="u-memo-view" class="u-memo-wrap" hidden></div>
+
+      <!-- Вид 4: Режим редактирования (очередь замечаний + 2 документа рядом) -->
+      <div id="u-edit-view" class="edit-shell" hidden></div>
+    </section>
+
+    <!-- История -->
+    <section class="screen scr-history">
+      <div class="card history-card">
+        <div class="grid">
+          <table class="sheet">
+            <thead><tr><th>Объект</th><th>Дата</th><th>Файлы</th><th>Итог</th><th>Действия</th></tr></thead>
+            <tbody id="history"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<dialog id="viewer" class="wide"></dialog>
+<dialog id="linker" class="wide"></dialog>
+<dialog id="prompt"></dialog>
+<dialog id="reading" class="wide"></dialog>
+<dialog id="setup" class="setup-dlg"></dialog>
+<dialog id="settings">
+  <form id="settings-form">
+    <h2>Настройки ИИ</h2>
+    <fieldset data-for="gigachat">
+      <legend>GigaChat API (основной режим)</legend>
+      <div class="model-auto-pill">Модель: <b>GigaChat-3-Ultra</b> <span class="muted">(выбирается автоматически)</span></div>
+      <label class="field">Ключ авторизации (Authorization Key)
+        <div class="key-input-row">
+          <input name="gigachat_key" type="password" autocomplete="off" placeholder="Вставьте ключ из Сбер Developers Studio">
+          <button type="button" class="btn" data-act="paste-key" data-target="settings">Вставить</button>
+        </div>
+      </label>
+      <label class="field">Тип доступа<select name="gigachat_scope">
+        <option value="GIGACHAT_API_PERS">Физическое лицо (бесплатный / личный пакет)</option>
+        <option value="GIGACHAT_API_B2B">ИП или юрлицо — платный пакет</option>
+        <option value="GIGACHAT_API_CORP">ИП или юрлицо — оплата по факту</option>
+      </select></label>
+      <label class="field">Путь к PEM-файлу сертификатов Минцифры (если нужен)<input name="gigachat_ca_file" type="text" placeholder="Оставьте пустым, если работает без него"></label>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <button type="button" class="link-btn" data-act="setup">Пошаговая инструкция: как получить ключ</button>
+      </div>
+    </fieldset>
+    <details class="adv-provider" id="adv-provider">
+      <summary>Дополнительно: использовать локальную модель (Ollama / vLLM / LM Studio)</summary>
+      <div class="adv-provider-body">
+        <label class="radio"><input type="radio" name="provider" value="gigachat"> GigaChat API (рекомендуется, GigaChat-3-Ultra)</label>
+        <label class="radio"><input type="radio" name="provider" value="local"> Локальная модель на сервере компании</label>
+        <div data-for="local" hidden>
+          <label class="field">Адрес сервера<input name="local_url" type="url" placeholder="http://server:11434/v1"></label>
+          <label class="field">Название модели<input name="local_model" type="text"></label>
+          <label class="field">Ключ доступа (если требуется)<input name="local_key" type="password"></label>
+        </div>
+      </div>
+    </details>
+    <p id="settings-status" role="status"></p>
+    <div class="row">
+      <button class="btn btn-main">Сохранить</button>
+      <button type="button" class="btn" data-act="test">Проверить связь</button>
+      <button type="button" class="btn" data-close>Закрыть</button>
+    </div>
+  </form>
+</dialog>
+<div id="ctx-menu" class="ctx-menu" hidden role="menu"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

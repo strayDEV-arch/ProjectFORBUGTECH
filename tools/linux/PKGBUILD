@@ -1,0 +1,15 @@
+# Пакет Arch Linux из уже собранной программы (tree.tar готовит tools/build_linux.py).
+pkgname=sverka-eom
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Сверка эталонной сметы с проектной спецификацией (раздел ЭОМ)'
+arch=('x86_64')
+license=('custom')
+depends=('gcc-libs' 'libglvnd' 'mesa' 'libdrm' 'libx11' 'libxcb' 'expat' 'fontconfig' 'freetype2' 'harfbuzz'
+         'zlib' 'zstd' 'xz' 'libffi' 'alsa-lib' 'dbus' 'glib2' 'xdg-utils' 'hicolor-icon-theme' 'xkeyboard-config' 'ttf-font')
+optdepends=('libnotify: уведомление о конце проверки')
+options=(!strip !debug)
+
+package() {
+  bsdtar --no-same-owner -xf "$startdir/tree.tar" -C "$pkgdir"
+}

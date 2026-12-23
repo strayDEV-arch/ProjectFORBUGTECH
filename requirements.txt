@@ -1,0 +1,8 @@
+openpyxl>=3.1
+xlrd>=2.0
+pdfplumber>=0.11
+pypdfium2>=4.30
+pillow>=10
+pywebview>=5.4
+qtpy; sys_platform == "linux"
+PySide6>=6.7; sys_platform == "linux"

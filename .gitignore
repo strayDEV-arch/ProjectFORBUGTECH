@@ -1,0 +1,58 @@
+# Виртуальные окружения и кэши Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Сборки и архивы бэкапов
+build/
+dist/
+release/
+backup_*.zip
+*.spec
+
+# Конфиденциальные файлы заказчика и рабочие документы в корне
+/reference_estimate.xlsx
+/project_specification_text.pdf
+/project_drawings_reference.pdf
+/1000/
+/*.xlsx
+/*.xlsm
+/*.xls
+/*.pdf
+/*.docx
+
+# Секреты и локальные настройки
+.env
+.env.*
+settings.json
+*.pem
+*.key
+log.txt
+
+# Local tooling, credentials, runtime data and publication exclusions
+.herdr/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+build-linux/
+*.log
+*.zip
+*.7z
+*.p12
+*.pfx
+*.crt
+*.sqlite*
+*.db
+credentials.json
+auth.json
+history/
+replacements.json
+SverkaEOM/
+/ВОПРОСЫ*.md
+/СОГЛАСОВАНИЕ.md
+/Письмо*.txt
+/tools/Как проверена программа.*
